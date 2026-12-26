@@ -121,8 +121,17 @@ install_export_oomoxify:
 	make -C plugins/$(PLUGIN_NAME) -f Makefile_oomox_plugin DESTDIR=$(DESTDIR)  APPDIR=$(APPDIR) PREFIX=$(PREFIX) install
 
 
-install_import_random install_import_gtk:
-	$(eval PLUGIN_NAME := $(patsubst install_%,%,$@))
+install_import_random:
+	$(eval PLUGIN_NAME := import_random)
+
+	mkdir -p $(DEST_PLUGIN_DIR)
+	cp -prf \
+		plugins/$(PLUGIN_NAME) \
+			$(DEST_PLUGIN_DIR)/
+
+
+install_import_gtk:
+	$(eval PLUGIN_NAME := import_gtk)
 
 	mkdir -p $(DEST_PLUGIN_DIR)
 	cp -prf \

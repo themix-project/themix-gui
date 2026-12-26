@@ -35,6 +35,76 @@ COLOR_NAMES: "Final" = {
 }
 
 
+def _widget_rules(css: str) -> str:
+    # Only pass flat rules for solid colors to GTK. In particular, never
+    # follow imports or load background images from a selected file.
+    rules = []
+    for block in css.split("}"):
+        head, _, body = block.rpartition("{")
+        selector = head.rpartition(";")[2].strip()
+        if not selector or "@" in selector:
+            continue
+        declarations = []
+        for declaration in body.split(";"):
+            key, _, value = declaration.partition(":")
+            key = key.strip()
+            if key == "background":
+                if "url(" in value or "gradient(" in value:
+                    continue
+                key = "background-color"
+            if key in {"color", "background-color"} and re.fullmatch(r"[\w\s@#(),.%-]+", value):
+                declarations.append(f"{key}: {value};")
+        if declarations:
+            rules.append(f"{selector} {{ {' '.join(declarations)} }}")
+    return "\n".join(rules)
+
+
+def _sample_widgets(colorscheme: "ThemeT", palette: str, rules: str) -> None:
+    provider = Gtk.CssProvider()
+    try:
+        provider.load_from_data(f"{palette}\n{rules}".encode(DEFAULT_ENCODING))
+    except GLib.Error:
+        return
+
+    # Mask the desktop theme so an unset property stays distinguishable
+    # from one supplied by the selected stylesheet.
+    reset = Gtk.CssProvider()
+    reset.load_from_data(b"* { color: transparent; background-color: transparent; }")
+    window = Gtk.Window()
+    try:
+        header = Gtk.HeaderBar()
+        window.set_titlebar(header)
+        header_button = Gtk.Button()
+        header.add(header_button)
+        box = Gtk.Box()
+        window.add(box)
+        entry = Gtk.Entry()
+        button = Gtk.Button()
+        row = Gtk.ListBoxRow()
+        box.add(entry)
+        box.add(button)
+        rows = Gtk.ListBox()
+        rows.add(row)
+        box.add(rows)
+
+        for widget, prefix in (
+            (window, ""), (header, "HDR_"), (header_button, "HDR_BTN_"),
+            (entry, "TXT_"), (button, "BTN_"), (row, "SEL_"),
+        ):
+            context = widget.get_style_context()
+            context.add_provider(reset, Gtk.STYLE_PROVIDER_PRIORITY_USER - 1)
+            context.add_provider(provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+            state = Gtk.StateFlags.SELECTED if widget is row else Gtk.StateFlags.NORMAL
+            for suffix, color in (
+                ("BG", context.get_background_color(state)),
+                ("FG", context.get_color(state)),
+            ):
+                if color.alpha > 0:
+                    colorscheme.setdefault(prefix + suffix, convert_gdk_to_theme_color(color))
+    finally:
+        window.destroy()
+
+
 class Plugin(OomoxImportPlugin):
 
     name = "import_gtk"
@@ -49,6 +119,14 @@ class Plugin(OomoxImportPlugin):
         # Let GTK resolve aliases and color expressions without loading
         # @import rules, images or unrelated widget styles.
         definitions = re.findall(r"@define-color\s+([\w-]+)\s+([^;{}]+);", css)
+        rules = _widget_rules(css)
+        # An unresolved reference would otherwise pick up the desktop's
+        # definition of the same name, e.g. when colors.css is missing.
+        declared = {name for name, _value in definitions}
+        references = set(re.findall(r"@([\w-]+)", rules))
+        for _, value in definitions:
+            references.update(re.findall(r"@([\w-]+)", value))
+        definitions.extend((name, "transparent") for name in references - declared)
         palette = "\n".join(f"@define-color {name} {value};" for name, value in definitions)
         provider = Gtk.CssProvider()
         try:
@@ -58,16 +136,16 @@ class Plugin(OomoxImportPlugin):
 
         context = Gtk.StyleContext()
         context.add_provider(provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
-        # The context also knows the desktop theme's own named colors.
-        declared = {name for name, _value in definitions}
         colorscheme: ThemeT = {}
         for key, names in COLOR_NAMES.items():
             for name in names:
                 if name in declared:
                     found, color = context.lookup_color(name)
-                    if found:
+                    if found and color.alpha > 0:
                         colorscheme[key] = convert_gdk_to_theme_color(color)
                         break
+        if rules:
+            _sample_widgets(colorscheme, palette, rules)
         if not {"BG", "FG"}.issubset(colorscheme):
             return {}
         # Header colors fall back to menu colors before the menu is parsed.

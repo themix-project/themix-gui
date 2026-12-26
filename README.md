@@ -11,7 +11,7 @@ Graphical application for designing themes and exporting them using plugins, for
 Import plugins also available, such as:
   * generating color palettes from image;
   * importing it from Xresources;
-  * importing an editable palette with **Colors from GTK 3 CSS**. Select the CSS file containing the theme's `@define-color` declarations (for example, `gtk-3.0/gtk.css` or `gtk-3.0/colors.css`). The palette needs `theme_bg_color` and `theme_fg_color` (or `bg_color` and `fg_color`). Widget rules and `@import` statements are skipped.
+  * importing an editable palette with **Colors from GTK 3 CSS**. Select the file with the theme's colors (for example, `gtk-3.0/gtk.css` or `colors.css`). The importer reads named colors first, then samples solid colors from window, header bar, button, entry and selected row styles. It needs a window background and foreground. It skips images and `@import` statements.
   * or [huge](https://github.com/chriskempson/base16-schemes-source/) collection of Base16 themes.
 
 <a href="https://aur.archlinux.org/packages/themix-full-git"><img src="https://raw.githubusercontent.com/themix-project/oomox/master/packaging/download_aur.png" height="54"></a>
