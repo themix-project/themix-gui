@@ -220,70 +220,62 @@ class OomoxApplicationWindow(WindowWithActions):  # pylint: disable=too-many-ins
         with contextlib.suppress(FileNotFoundError):
             remove_colorscheme(path)
 
-    def import_theme_from_path(self, path: str, new_name: str) -> None:
-        old_path = self.colorscheme_path
-        new_path = import_colorscheme(new_name, path)
-        self.colorscheme_name = new_name
-        self.colorscheme_path = new_path
-        if old_path != new_path:
-            self.reload_presets()
-        self.on_preset_selected(new_name, new_path)
-
-    def import_themix_colors(self) -> None:
+    def import_themix_colors(self, plugin: "OomoxImportPlugin | None" = None) -> None:
         self.ask_unsaved_changes()
-
-        filechooser_dialog = Gtk.FileChooserNative.new(
-            translate("Please choose a file with oomox colors"),  # type: ignore[arg-type]
+        title = plugin.import_text if plugin else translate("Please choose a file with oomox colors")
+        chooser = Gtk.FileChooserNative.new(
+            title,  # type: ignore[arg-type]
             self,  # type: ignore[arg-type]
             Gtk.FileChooserAction.OPEN,  # type: ignore[arg-type]
         )
-        filechooser_response = filechooser_dialog.run()
-        if filechooser_response in {
-                Gtk.ResponseType.CANCEL, Gtk.ResponseType.DELETE_EVENT,
-        }:
-            filechooser_dialog.destroy()
+        response = chooser.run()
+        path = chooser.get_filename()
+        chooser.destroy()
+        if response != Gtk.ResponseType.ACCEPT or not path:
             return
-        import_theme_path = filechooser_dialog.get_filename()
-        filechooser_dialog.destroy()
-        import_theme_name = os.path.basename(import_theme_path)
+
+        name = os.path.basename(path)
+        if plugin and not plugin.import_as_colorscheme:
+            mkdir_p(plugin.user_theme_dir)
+            self.colorscheme_path = shutil.copy(path, os.path.join(plugin.user_theme_dir, name))
+            self.reload_presets()
+            return
+
+        colorscheme = None
+        if plugin:
+            try:
+                colorscheme = plugin.read_colorscheme_from_path(path)
+            except (OSError, UnicodeError):
+                colorscheme = None
+            if not colorscheme:
+                error = Gtk.MessageDialog(
+                    transient_for=self,
+                    message_type=Gtk.MessageType.ERROR,
+                    buttons=Gtk.ButtonsType.CLOSE,
+                    text=translate("Could not read a complete color palette from this file."),
+                )
+                error.run()
+                error.destroy()
+                return
+            name = os.path.splitext(name)[0]
 
         while True:
-            dialog = RenameDialog(transient_for=self, entry_text=import_theme_name)
+            dialog = RenameDialog(transient_for=self, entry_text=name)
             if not dialog_is_yes(dialog):
                 return
-            new_theme_name = dialog.entry_text
-            if not self.ask_colorscheme_exists(new_theme_name):
-                self.import_theme_from_path(
-                    path=import_theme_path,
-                    new_name=new_theme_name,
-                )
-                return
+            new_name = dialog.entry_text
+            if not self.ask_colorscheme_exists(new_name):
+                break
 
-    def import_from_plugin(self, plugin: "OomoxImportPlugin") -> None:
-        self.ask_unsaved_changes()
-        filechooser_dialog = Gtk.FileChooserNative.new(
-            translate("Please choose an image file"),  # type: ignore[arg-type]
-            self,  # type: ignore[arg-type]
-            Gtk.FileChooserAction.OPEN,  # type: ignore[arg-type]
+        old_path = self.colorscheme_path
+        self.colorscheme_path = (
+            save_colorscheme(new_name, colorscheme) if colorscheme is not None
+            else import_colorscheme(new_name, path)
         )
-        filechooser_response = filechooser_dialog.run()
-        if filechooser_response in {
-                Gtk.ResponseType.CANCEL, Gtk.ResponseType.DELETE_EVENT,
-        }:
-            filechooser_dialog.destroy()
-            return
-        import_theme_path = filechooser_dialog.get_filename()
-        filechooser_dialog.destroy()
-        import_theme_name = os.path.basename(import_theme_path)
-
-        new_theme_path = os.path.join(plugin.user_theme_dir, import_theme_name)
-        dest_dir = os.path.dirname(new_theme_path)
-        if not os.path.exists(dest_dir):
-            os.makedirs(dest_dir)
-
-        shutil.copy(import_theme_path, new_theme_path)
-        self.colorscheme_path = new_theme_path
-        self.reload_presets()
+        self.colorscheme_name = new_name
+        if old_path != self.colorscheme_path:
+            self.reload_presets()
+        self.on_preset_selected(new_name, self.colorscheme_path)
 
     def clone_theme(self) -> None:
         new_theme_name = self.colorscheme_name
@@ -460,7 +452,7 @@ class OomoxApplicationWindow(WindowWithActions):  # pylint: disable=too-many-ins
         plugin = PluginLoader.get_import_plugins()[
             action.props.name.replace("import_plugin_", "")  # type: ignore[attr-defined]
         ]
-        self.import_from_plugin(plugin)
+        self.import_themix_colors(plugin)
 
     def _on_clone(self, _action: Gio.SimpleAction, _param: "Any" = None) -> None:
         self.clone_theme()

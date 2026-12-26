@@ -163,6 +163,10 @@ class OomoxImportPlugin(OomoxPlugin):
     def read_colorscheme_from_path(self, preset_path: str) -> "ThemeT":
         pass
 
+    # Save the converted palette as an editable preset instead of copying
+    # the source file into the plugin's preset directory.
+    import_as_colorscheme = False
+
     # Text to display in import menu:
     import_text: str | None = None
 
