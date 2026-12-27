@@ -117,8 +117,8 @@ NUMIX_SHAPE="${ICONS_NUMIX_SHAPE-normal}"  # normal | circle | square
 
 echo ":: Copying theme template..."
 #cp -r /usr/share/icons/Numix "${tmp_dir}"/
-cp -r "${root}/numix-icon-theme/Numix" "${tmp_dir}"/
-cp -r "${root}/numix-folders/styles/${NUMIX_STYLE}/"* "${tmp_dir}"/
+cp -R "${root}/numix-icon-theme/Numix" "${tmp_dir}"/
+cp -R "${root}/numix-folders/styles/${NUMIX_STYLE}/"* "${tmp_dir}"/
 echo "== Template was copied to ${tmp_dir}"
 
 
@@ -146,9 +146,9 @@ done
 
 echo ":: Applying style..."
 if [[ ${NUMIX_SHAPE} = 'circle' ]] ; then
-	cp -rH "${tmp_dir}/Numix-Circle/"* "${tmp_dir}"/Numix/
+	cp -RH "${tmp_dir}/Numix-Circle/"* "${tmp_dir}"/Numix/
 elif [[ ${NUMIX_SHAPE} = 'square' ]] ; then
-	cp -rH "${tmp_dir}/Numix-Square/"* "${tmp_dir}"/Numix/
+	cp -RH "${tmp_dir}/Numix-Square/"* "${tmp_dir}"/Numix/
 fi
 
 

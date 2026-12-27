@@ -16,7 +16,7 @@ old_srcdir=${srcdir}
 srcdir=${old_srcdir}.ubuntu_build
 echo "== Copying to temporary directory..."
 sudo rm -fr "${srcdir}"
-cp -prf "${old_srcdir}" "${srcdir}"
+cp -pRf "${old_srcdir}" "${srcdir}"
 echo "== Removing unstaged git files:"
 git -C "${srcdir}" clean -f -d -x
 
