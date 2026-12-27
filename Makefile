@@ -46,7 +46,7 @@ install_gui: install_import_random
 	$(eval PACKAGING_TMP_DIR := $(shell mktemp -d))
 
 	mkdir -p "$(DEST_APPDIR)"
-	cp -prf \
+	cp -pRf \
 		CREDITS \
 		LICENSE \
 		README.md \
@@ -60,7 +60,7 @@ install_gui: install_import_random
 		export_config_examples \
 			"$(DEST_APPDIR)/"
 
-	cp -prf \
+	cp -pRf \
 		packaging/ \
 			"$(PACKAGING_TMP_DIR)/"
 	sed -i -e 's|/opt/oomox/|$(APPDIR)/|g' "$(PACKAGING_TMP_DIR)/packaging/bin/"*
@@ -85,7 +85,7 @@ install_theme_arc:
 	$(eval PLUGIN_NAME := theme_arc)
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 	$(RM) -r "$(DEST_PLUGIN_DIR)/$(PLUGIN_NAME)"/*/.git*
@@ -101,7 +101,7 @@ install_theme_materia:
 	$(eval CLI_NAME := oomox-materia-cli)
 	$(eval PACKAGING_TMP_DIR := $(shell mktemp -d))
 
-	cp -prf \
+	cp -pRf \
 		packaging/ \
 			$(PACKAGING_TMP_DIR)/
 	sed -i -e 's|/opt/oomox/|$(APPDIR)/|g' $(PACKAGING_TMP_DIR)/packaging/bin/*
@@ -110,7 +110,7 @@ install_theme_materia:
 	$(RM) -r "$(PACKAGING_TMP_DIR)"
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 	$(RM) -r "$(DEST_PLUGIN_DIR)/$(PLUGIN_NAME)"/*/.git*
@@ -125,7 +125,7 @@ install_import_random:
 	$(eval PLUGIN_NAME := import_random)
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 
@@ -134,7 +134,7 @@ install_import_xresources:
 	$(eval PLUGIN_NAME := import_xresources)
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 
@@ -143,7 +143,7 @@ install_export_xresources:
 	$(eval PLUGIN_NAME := export_xresources)
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 
@@ -152,7 +152,7 @@ install_import_images:
 	$(eval PLUGIN_NAME := import_from_image)
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 
@@ -167,7 +167,7 @@ install_icons_archdroid:
 	$(eval CLI_NAME := oomox-archdroid-icons-cli)
 	$(eval PACKAGING_TMP_DIR := $(shell mktemp -d))
 
-	cp -prf \
+	cp -pRf \
 		packaging/ \
 			$(PACKAGING_TMP_DIR)/
 	sed -i -e 's|/opt/oomox/|$(APPDIR)/|g' $(PACKAGING_TMP_DIR)/packaging/bin/*
@@ -176,7 +176,7 @@ install_icons_archdroid:
 	$(RM) -r "$(PACKAGING_TMP_DIR)"
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 	$(RM) -r "$(DEST_PLUGIN_DIR)/$(PLUGIN_NAME)"/*/.git*
@@ -187,7 +187,7 @@ install_icons_gnomecolors:
 	$(eval CLI_NAME := oomox-gnome-colors-icons-cli)
 	$(eval PACKAGING_TMP_DIR := $(shell mktemp -d))
 
-	cp -prf \
+	cp -pRf \
 		packaging/ \
 			$(PACKAGING_TMP_DIR)/
 	sed -i -e 's|/opt/oomox/|$(APPDIR)/|g' $(PACKAGING_TMP_DIR)/packaging/bin/*
@@ -196,7 +196,7 @@ install_icons_gnomecolors:
 	$(RM) -r "$(PACKAGING_TMP_DIR)"
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 	$(RM) -r "$(DEST_PLUGIN_DIR)/$(PLUGIN_NAME)"/*/.git*
@@ -206,7 +206,7 @@ install_icons_numix:
 	$(eval PLUGIN_NAME := icons_numix)
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 	$(RM) -r "$(DEST_PLUGIN_DIR)/$(PLUGIN_NAME)"/*/.git*
@@ -216,7 +216,7 @@ install_icons_papirus:
 	$(eval PLUGIN_NAME := icons_papirus)
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 	$(RM) -r "$(DEST_PLUGIN_DIR)/$(PLUGIN_NAME)"/*/.git*
@@ -226,7 +226,7 @@ install_icons_suruplus:
 	$(eval PLUGIN_NAME := icons_suruplus)
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 	$(RM) -r "$(DEST_PLUGIN_DIR)/$(PLUGIN_NAME)"/*/.git*
@@ -236,7 +236,7 @@ install_icons_suruplus_aspromauros:
 	$(eval PLUGIN_NAME := icons_suruplus_aspromauros)
 
 	mkdir -p $(DEST_PLUGIN_DIR)
-	cp -prf \
+	cp -pRf \
 		plugins/$(PLUGIN_NAME) \
 			$(DEST_PLUGIN_DIR)/
 	$(RM) -r "$(DEST_PLUGIN_DIR)/$(PLUGIN_NAME)"/*/.git*
