@@ -253,7 +253,7 @@ class BoolListBoxRow(OomoxListBoxRow):
     def connect_changed_signal(self) -> None:
         self.changed_signal = self.value_widget.connect("notify::active", self.on_switch_activated)
 
-    def set_value(self, value: bool) -> None:  # type: ignore[override]  # ruff: ignore[boolean-type-hint-positional-argument]
+    def set_value(self, value: bool) -> None:  # type: ignore[override]  # ruff: ignore[boolean-annotated-positional-parameter]
         self.disconnect_changed_signal()
         self.value = value
         self.value_widget.set_active(value)
@@ -632,7 +632,7 @@ class SectionListBox(Gtk.Box):
         self.listbox = Gtk.ListBox()
         self.listbox.set_selection_mode(Gtk.SelectionMode.NONE)
 
-        def update_listbox_header(row: Gtk.ListBoxRow, before: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+        def update_listbox_header(row: Gtk.ListBoxRow, before: bool) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
             if before and not row.get_header():
                 row.set_header(
                     Gtk.Separator(  # type: ignore[call-arg]
@@ -713,8 +713,8 @@ class ThemeColorsList(Gtk.ScrolledWindow):
                         "TERMINAL_THEME_AUTO_BGFG", "TERMINAL_FG", "TERMINAL_BG",
                 }:
                     def _callback(  # pylint:disable=unused-argument
-                            key: str,  # ruff: ignore[unused-function-argument]
-                            value: "ThemeValueT",  # ruff: ignore[unused-function-argument]
+                            key: str,  # ruff: ignore[unused-function-parameter]
+                            value: "ThemeValueT",  # ruff: ignore[unused-function-parameter]
                     ) -> None:
                         self.open_theme(self.theme)
                     callbacks += [_callback]

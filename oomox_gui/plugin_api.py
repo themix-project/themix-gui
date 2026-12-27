@@ -98,7 +98,7 @@ class OomoxThemePlugin(OomoxPlugin):
         PreviewImageboxesNames.CHECKBOX.name: 16,
     }
 
-    def preview_transform_function(  # ruff: ignore[no-self-use]
+    def preview_transform_function(  # ruff: ignore[unused-self]
             self,
             svg_template: str,
             colorscheme: "ThemeT",

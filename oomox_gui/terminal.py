@@ -153,7 +153,7 @@ def get_all_colors_from_oomox_colorscheme(palette: "ThemeT") -> list[str]:
     return all_colors
 
 
-class ContinueNext(Exception):  # ruff: ignore[error-suffix-on-exception-name]
+class ContinueNext(Exception):  # ruff: ignore[exception-class-without-error-suffix]
     pass
 
 
